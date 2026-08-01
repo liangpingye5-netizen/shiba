@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>しばを倒せ</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background-color: #1a1a24;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .container {
+      background-color: #2b2b3d;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      position: relative;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #ff4757;
+      font-size: 2rem;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      color: #a4b0be;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    .mode-card {
+      background-color: #353549;
+      margin-bottom: 1rem;
+      padding: 1.2rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-title {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .btn {
+      background-color: #ff4757;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: #ff6b81;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .btn:disabled {
+      background-color: #57606f;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    #result-box {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      border-radius: 8px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #20202c;
+    }
+
+    /* 演出用クラス */
+    .thinking {
+      color: #eccc68;
+      animation: blink 0.6s infinite alternate;
+    }
+
+    .win {
+      color: #2ed573;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .lose {
+      color: #ff4757;
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* フラッシュ背景アニメーション */
+    .flash-win {
+      animation: flashGreen 0.5s ease-out;
+    }
+
+    /* アニメーションキーフレーム */
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    @keyframes flashGreen {
+      0% { background-color: #2ed573; }
+      100% { background-color: #1a1a24; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="main-container">
+    <h1>しばを倒せ</h1>
+    <p class="subtitle">挑戦するモードを選べ</p>
+
+    <!-- スマブラ (70%) -->
+    <div class="mode-card">
+      <div class="mode-title">スマブラ</div>
+      <button class="btn" onclick="startBattle('スマブラ', 70)">勝負！</button>
+    </div>
+
+    <!-- スプラ (95%) -->
+    <div class="mode-card">
+      <div class="mode-title">スプラ</div>
+      <button class="btn" onclick="startBattle('スプラ', 95)">勝負！</button>
+    </div>
+
+    <!-- 経営 (3%) -->
+    <div class="mode-card">
+      <div class="mode-title">経営</div>
+      <button class="btn" onclick="startBattle('経営', 3)">勝負！</button>
+    </div>
+
+    <!-- 結果表示エリア -->
+    <div id="result-box">ボタンを押して対戦開始</div>
+  </div>
+
+  <script>
+    function startBattle(modeName, winRate) {
+      const resultBox = document.getElementById('result-box');
+      const buttons = document.querySelectorAll('.btn');
+
+      // 判定中に連打できないようボタンを無効化
+      buttons.forEach(btn => btn.disabled = true);
+
+      // 1. 演出開始（判定中）
+      resultBox.innerHTML = `<span class="thinking">【${modeName}】 対戦中...</span>`;
+
+      // 2. 1.5秒（1500ミリ秒）後に判定＆結果表示
+      setTimeout(() => {
+        const randomValue = Math.floor(Math.random() * 100);
+
+        if (randomValue < winRate) {
+          // 勝利演出
+          resultBox.innerHTML = `<span class="win">【${modeName}】 勝利！ しばを倒した！</span>`;
+          document.body.classList.add('flash-win');
+          setTimeout(() => document.body.classList.remove('flash-win'), 500);
+        } else {
+          // 敗北演出
+          resultBox.innerHTML = `<span class="lose">【${modeName}】 敗北… しばに負けた…</span>`;
+        }
+
+        // ボタンの無効化を解除
+        buttons.forEach(btn => btn.disabled = false);
+      }, 1500);
+    }
+  </script>
+
+</body>
+</html>
